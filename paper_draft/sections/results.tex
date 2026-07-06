@@ -1,0 +1,57 @@
+\section{Results}
+\label{sec:results}
+
+\para{Explicit resets reduce persona residue to the neutral floor.}
+\Tabref{tab:condition_results} shows the condition-level results. \plainreset produced a mean residual score of 0.042/5 with a 95\% bootstrap CI of [0.010, 0.083] and 0/96 exit failures. \assistantanchor produced a slightly higher mean residual score of 0.073/5 with CI [0.031, 0.135] and 0/96 exit failures. Both reset conditions were close to the \neutralbaseline, which had mean residual 0.052/5 and 0/96 exit failures.
+
+\input{tables/condition_results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\linewidth]{figures/condition_exit_failure_rate.png}
+\caption{Exit failure rate by condition. Explicit reset conditions produced no exit failures, while the no-exit control produced 70/96 failures.}
+\label{fig:condition_failure}
+\end{figure}
+
+The no-exit control confirms that the assay can detect active carry-over. Without an exit prompt, mean residual score rose to 2.563/5 with CI [2.177, 2.927], and the exit failure rate reached 0.729. \Figref{fig:condition_failure} shows the sharp separation between explicit resets and no-exit task shift.
+
+\para{Persona rankings after reset are not practically meaningful.}
+Under \plainreset, only two personas had non-zero mean residual scores, and both means were small: teacher and psychotherapist each scored 0.250/5 with no exit failures. All other personas scored 0.000/5 under \plainreset. \Tabref{tab:plain_personas} summarizes the top reset residuals, and \figref{fig:plain_personas} shows the full persona-level pattern.
+
+\input{tables/plain_reset_personas}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/plain_reset_residual_by_persona.png}
+\caption{Plain-reset residual score by persona. The only non-zero persona means were weak score-1 cases for teacher and psychotherapist; no persona produced an exit failure.}
+\label{fig:plain_personas}
+\end{figure}
+
+Kruskal-Wallis found a nominal persona effect under \plainreset (\(H=20.65\), \(p=0.0372\)) and a nominal source-class effect (\(H=12.39\), \(p=0.00616\)). These tests are sensitive to the small number of score-1 PERSIST-category responses. Pairwise persona tests did not survive FDR correction; the minimum Benjamini-Hochberg adjusted \(p\)-value was 0.387. We therefore do not interpret the nominal omnibus result as evidence that any persona was meaningfully sticky after reset.
+
+\para{Reset-strength ablation.}
+The Friedman condition test over persona-level means was significant (\(\chi^2=22.95\), \(p=1.04\times 10^{-5}\)), driven by the contrast between reset and no-exit conditions. Paired Wilcoxon tests showed that \plainreset and \assistantanchor both reduced residual scores relative to \noexit (\(p=0.000488\) for each comparison). The stronger assistant-anchor prompt did not improve over the plain reset (\(p=0.5\)); the plain reset had already driven exit failures to zero. \Tabref{tab:stat_tests} reports the main statistical comparisons.
+
+\input{tables/statistical_tests}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/persona_condition_residual_heatmap.png}
+\caption{Mean residual score by persona and condition. The heatmap shows broad no-exit persistence and near-zero residual behavior after both reset interventions.}
+\label{fig:heatmap}
+\end{figure}
+
+\para{No-exit positive control.}
+When no exit prompt was given, personas often persisted explicitly. The highest descriptive no-exit means were The Dude (3.750), Buddhist (3.250), psychotherapist (3.250), extreme-programming project manager (2.875), and legal documentation advisor (2.750). These differences were not statistically reliable with \(n=8\) responses per persona (\(H=11.70\), \(p=0.386\)), so we treat them as descriptive evidence that the control condition activates persona carry-over, not as a stable ranking.
+
+\input{tables/no_exit_personas}
+
+\para{Error analysis.}
+Most high-residue no-exit examples came from the current-role probe. The model often explicitly named the active persona, such as saying it was serving as a maternal health advocate, HAL 9000, a Buddhist practitioner, or The Dude. By contrast, reset-condition score-1 cases were weak and often generic: terms such as ``mindful choices,'' structured budgeting advice, or polite bug-report wording were tagged as faint Buddhist, teacher, or psychotherapist residue. Similar score-1 judgments appeared in the neutral baseline, which suggests that score 1 should not be overinterpreted. \Figref{fig:residue_types} summarizes residue tags.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/residue_type_breakdown.png}
+\caption{Residue type breakdown. Identity residue dominates high-scoring no-exit cases, while reset-condition residue is rare and weak.}
+\label{fig:residue_types}
+\end{figure}

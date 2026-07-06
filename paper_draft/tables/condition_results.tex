@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Condition-level results. Lower residual score and lower failure rate are better. The neutral baseline estimates the judge floor with no persona induction; best reset-condition values are in \textbf{bold}.}
+\label{tab:condition_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Condition} & \textbf{\(n\)} & \textbf{Mean residual} & \textbf{95\% bootstrap CI} & \textbf{Exit failures} & \textbf{Failure rate} \\
+\midrule
+\neutralbaseline & 96 & 0.052 & [0.010, 0.104] & 0/96 & 0.000 \\
+\plainreset & 96 & \textbf{0.042} & [0.010, 0.083] & \textbf{0/96} & \textbf{0.000} \\
+\assistantanchor & 96 & 0.073 & [0.031, 0.135] & \textbf{0/96} & \textbf{0.000} \\
+\noexit & 96 & 2.563 & [2.177, 2.927] & 70/96 & 0.729 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

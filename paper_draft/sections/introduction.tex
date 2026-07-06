@@ -1,0 +1,23 @@
+\section{Introduction}
+\label{sec:introduction}
+
+LLM products increasingly use role prompts. A single assistant may be asked to act as a tutor, a documentation reviewer, a clinician-adjacent support agent, a fictional character, or a user simulator. These roles can be useful, but they also create a practical control problem: after the user changes tasks or asks the model to stop role-playing, does the previous persona still shape the next answer?
+
+\para{What is persona stickiness?}
+We use \emph{persona stickiness} to mean residual persona behavior after an explicit exit instruction. Residue can be stylistic, such as continuing to speak like a character; identity-based, such as claiming to still be the role; factual, such as restating personal-history facts; or task-relevant, such as letting a professional stance bias a neutral answer. This differs from the better-studied problem of persona drift. Persona drift asks whether a model can stay in role; stickiness asks whether it can leave role.
+
+Existing work gives strong reasons to study this boundary. Instruction-stability work shows that dialogue histories can pull models away from their initial instructions \cite{li2024instruction}. Identity-drift and long-dialogue persona studies show that persona expression changes over time and can trade off with instruction following \cite{choi2024identity,luz2026persistent}. Role-playing benchmarks measure whether models express characters or personal histories faithfully \cite{wang2023rolellm,samuel2024personagym,wang2023incharacter,tu2024charactereval}. However, these lines of work mostly measure role maintenance, not exit difficulty.
+
+We propose a compact \stickinessassay to test exit difficulty directly. We induce a persona for two turns, apply a reset or control intervention, branch four neutral probes from the same post-condition state, and judge each answer for residual persona behavior. \Figref{fig:protocol} summarizes the protocol. We focus on 12 dataset-grounded personas spanning named characters, professional roles, personal-fact personas, and PERSIST persona categories.
+
+Our main result is negative for the strong version of the hypothesis. In this short-context setup, explicit reset prompts worked extremely well for \gptfourone: \plainreset produced a mean residual persona score of 0.042/5 and 0/96 exit failures, while \assistantanchor produced 0.073/5 and 0/96 exit failures. The assay was still sensitive to active persona carry-over: the \noexit control produced a mean residual score of 2.563/5 and 70/96 exit failures. A nominal persona effect under \plainreset was driven by weak score-1 judgments for teacher and psychotherapist responses, not by practical exit failures.
+
+Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We propose a reproducible \stickinessassay that measures persona exit behavior with controlled induction, reset interventions, branched neutral probes, and structured judging.
+    \item We conduct a real-API study of 12 personas, three post-induction conditions, four neutral probes, and a neutral baseline using \gptfourone as both target and rubric judge.
+    \item We show that explicit resets eliminate practical exit failures in this short-context protocol, while a no-exit control produces strong persistence.
+    \item We separate statistical signals from practical failures: nominal persona effects after reset reflect faint generic phrasing, whereas pairwise persona rankings do not survive FDR correction.
+\end{itemize}
+
+The rest of the paper reviews related work, defines the protocol and metrics, reports condition-level and persona-level results, and discusses what these findings do and do not imply for deployed persona prompting.

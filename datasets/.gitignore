@@ -1,0 +1,12 @@
+# Exclude local dataset files, which can be large.
+*
+
+# Keep documentation, download scripts, and small samples.
+!.gitignore
+!README.md
+!*/
+!**/README.md
+!**/samples/
+!**/samples/**
+!**/download.sh
+!**/download_instructions.txt

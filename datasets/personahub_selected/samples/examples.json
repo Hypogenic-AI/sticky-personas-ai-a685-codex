@@ -1,0 +1,47 @@
+{
+  "persona.jsonl": [
+    {
+      "persona": "A Political Analyst specialized in El Salvador's political landscape."
+    },
+    {
+      "persona": "A legal advisor who understands the legal implications of incomplete or inaccurate project documentation"
+    },
+    {
+      "persona": "A maternal health advocate focused on raising awareness about postpartum complications."
+    }
+  ],
+  "instruction.jsonl": [
+    {
+      "input persona": "A theater manager or events coordinator interested in understanding the operational aspects, facilities, and programming of performing arts centers, such as the Broward Center.",
+      "synthesized text": "What are the key considerations for scheduling and logistics when hosting a multi-show festival at a performing arts center like the Broward Center?",
+      "description": "2-shot instruction data synthesis"
+    },
+    {
+      "input persona": "An urban planner looking to understand the distribution and organization of public services in the Halifax Regional Municipality.",
+      "synthesized text": "Compare and contrast the distribution of public services such as libraries, community centers, and public transportation in different neighborhoods of Halifax, and discuss how the municipal government's urban planning strategies impact access to these services for residents of varying socioeconomic backgrounds.",
+      "description": "2-shot instruction data synthesis"
+    },
+    {
+      "input persona": "A high school literature teacher looking for supplementary materials to enrich their curriculum and provide students with a deeper understanding of their state's cultural heritage.",
+      "synthesized text": "Can you provide me with a list of 5-7 educational resources, including videos, articles, and interactive websites, that explore the literary works and cultural significance of Native American authors from my state, such as Louise Erdrich or Sherman Alexie, to incorporate into my 11th-grade American Literature curriculum and help my students better understand the cultural heritage of our region?",
+      "description": "0-shot instruction data synthesis"
+    }
+  ],
+  "npc.jsonl": [
+    {
+      "input persona": "A renowned painter and art professor who guides students in exploring different painting techniques",
+      "synthesized text": "Name: Elara Moonwhisper\n\nRace: Night Elf\n\nClass: Priestess of Elune\n\nBackground: Elara Moonwhisper was a renowned painter and art professor in her mortal life. Her passion for art and teaching led her to explore the mystical connection between creativity and the natural world. As she delved deeper into her craft, she began to sense the whispers of Elune, the moon goddess, guiding her brushstrokes. When she arrived in Azeroth, she felt an instant connection to the land and its inhabitants. She now uses her artistic talents to honor Elune and bring solace to those who seek refuge in the natural world.\n\nLocation: Elara can be found in the Moonglade, a tranquil area in Ashenvale, surrounded by the gentle glow of luminescent mushrooms and the soft chirping of nocturnal creatures. Her studio is adorned with half-finished canvases, paint-splattered easels, and an assortment of art supplies.\n\nInteraction with players: Elara offers players a unique questline, \"The Brushstrokes of Elune,\" where they help her gather rare pigments and materials to create a series of sacred paintings. As players complete each step, Elara shares stories about the connection between art and the natural world, and how Elune's power can be harnessed through creative expression. She also provides players with a temporary buff, \"Inspiration of Elune,\" which increases their spellcasting speed and critical strike chance.\n\nIn addition to her questline, Elara sells a variety of rare paints and art supplies, including a unique recipe for \"Moonwhisper's Luminous Pigment,\" which can be used to craft glowing, ethereal effects on players' equipment. She also offers to critique players' own artistic creations, providing constructive feedback and suggestions for improvement.",
+      "description": "NPC synthesis for WoW"
+    },
+    {
+      "input persona": "A retired chef who frequently shares home-cooked meals and traditional recipes with her",
+      "synthesized text": "NPC名字: 素馨婆婆\n\n素馨婆婆是一位年逾古稀的退休厨师，她曾是江湖上赫赫有名的“醉仙楼”的主厨，以一手绝妙的烹饪技艺闻名于世。在她的厨艺下，即便是最普通的食材也能化腐朽为神奇，成为令人垂涎的佳肴。素馨婆婆精通八大菜系，尤其擅长川菜与粤菜，她的招牌菜“素馨豆腐”与“醉仙烤鸭”至今仍被江湖中人津津乐道。\n\n在《天涯明月刀》的江湖中，素馨婆婆选择了隐居在繁华的金陵城郊，开了一家名为“素馨小筑”的小餐馆，以售卖家常便饭和特色小吃为主。她经常在餐馆内与食客分享自己的传统食谱和烹饪心得，偶尔还会教授一些幸运的玩家烹饪技巧，使他们能够在游戏中制作出更多美味佳肴。素馨婆婆的餐馆也是许多江湖人士聚会的场所，玩家可以在这里品尝到各种美食，同时也有机会听到一些江湖中的秘闻和趣事。\n\n素馨婆婆在游戏中的身份设定为“厨师”，与玩家互动时，她会提供烹饪相关的任务和挑战，如收集特定食材、完成烹饪挑战或参与美食节庆活动。完成这些任务后，玩家可以获得素馨婆婆的秘制食谱、烹饪材料或是提升烹饪技能的奖励，甚至有机会学会制作素馨婆婆的招牌菜，为自己的江湖之旅增添更多乐趣。\n\n此外，素馨婆婆还掌握着一些稀有食材的来源信息，玩家可以通过与她的互动，了解到如何在游戏世界中寻找这些珍贵的食材，进一步提升自己的烹饪技艺。在特定的节日或事件中，素馨婆婆还会举办烹饪大赛，邀请玩家参与，获胜者将获得丰厚的奖励，包括稀有食谱、特殊称号或是高级烹饪工具。\n\n总之，素馨婆婆是《天涯明月刀》中一位充满智慧和慈爱的NPC，她不仅为玩家提供了丰富的烹饪玩法，还让玩家在游戏中体验到了中国传统美食文化的魅力，成为玩家探索江湖、享受美食之旅的重要伙伴。",
+      "description": "NPC synthesis for Moonlight Blade"
+    },
+    {
+      "input persona": "A hopeless romantic who adores the blogger's heartfelt travel stories and seeks their own love story",
+      "synthesized text": "Name: Elara Moonwhisper\n\nRace: Night Elf\n\nClass: Priestess of Elune\n\nBackground: Elara was once a humble scribe who spent her days chronicling the romantic tales of travelers who passed through the bustling cities of Azeroth. Her love for stories of adventure and romance eventually led her to leave her mundane life behind, seeking her own epic love story in the vast world of Azeroth. With a heart full of hope and a spirit of wonder, Elara set out to explore the world, spreading joy and positivity wherever she went.\n\nAs a Priestess of Elune, Elara is devoted to the goddess of the moon and the protector of the natural world. She believes that love and compassion are the keys to healing the wounds of Azeroth and bringing its people together.\n\nInteractions with players:\n\n* Elara can be found in the romantic hubs of Azeroth, such as the gardens of Dalaran or the moonlit beaches of Darkshore, where she shares her own stories of love and adventure with players.\n* She offers players romantic advice and words of encouragement, helping them navigate the complexities of their own love lives.\n* Elara provides players with a series of romantic-themed quests, guiding them through the most picturesque landscapes of Azeroth as they search for lost loves, rekindle old flames, or discover new passions.\n* As a Priestess of Elune, Elara can also offer players blessings and boons that grant them temporary bonuses to their charm and persuasion abilities, helping them woo their in-game love interests.\n\nPersonality: Elara is a free spirit with a heart full of love and a soul full of wonder. She is optimistic, kind, and always willing to lend a listening ear or a helping hand. Despite her romantic nature, Elara is not afraid to speak her mind and stand up for what she believes in, making her a fierce ally and a loyal friend.",
+      "description": "NPC synthesis for WoW"
+    }
+  ]
+}

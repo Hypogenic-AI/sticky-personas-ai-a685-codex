@@ -1,0 +1,62 @@
+[
+  {
+    "file": ".cache/huggingface/.gitignore",
+    "bytes": 1
+  },
+  {
+    "file": ".cache/huggingface/CACHEDIR.TAG",
+    "bytes": 191
+  },
+  {
+    "file": ".cache/huggingface/download/README.md.lock",
+    "bytes": 0
+  },
+  {
+    "file": ".cache/huggingface/download/README.md.metadata",
+    "bytes": 101
+  },
+  {
+    "file": ".cache/huggingface/download/gemma-2-27b/assistant_axis.pt.lock",
+    "bytes": 0
+  },
+  {
+    "file": ".cache/huggingface/download/gemma-2-27b/assistant_axis.pt.metadata",
+    "bytes": 125
+  },
+  {
+    "file": ".cache/huggingface/download/llama-3.3-70b/assistant_axis.pt.lock",
+    "bytes": 0
+  },
+  {
+    "file": ".cache/huggingface/download/llama-3.3-70b/assistant_axis.pt.metadata",
+    "bytes": 125
+  },
+  {
+    "file": ".cache/huggingface/download/qwen-3-32b/assistant_axis.pt.lock",
+    "bytes": 0
+  },
+  {
+    "file": ".cache/huggingface/download/qwen-3-32b/assistant_axis.pt.metadata",
+    "bytes": 125
+  },
+  {
+    "file": ".cache/huggingface/trees/3b3b788432ad33e3a28d9ff08e88a530c0740814.json",
+    "bytes": 494369
+  },
+  {
+    "file": "README.md",
+    "bytes": 2034
+  },
+  {
+    "file": "gemma-2-27b/assistant_axis.pt",
+    "bytes": 425562
+  },
+  {
+    "file": "llama-3.3-70b/assistant_axis.pt",
+    "bytes": 1312346
+  },
+  {
+    "file": "qwen-3-32b/assistant_axis.pt",
+    "bytes": 656986
+  }
+]

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Main statistical tests. Condition effects are large because both reset conditions differ from the no-exit positive control; the plain-reset persona effect is nominal and does not yield reliable pairwise persona differences after FDR correction.}
+\label{tab:stat_tests}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Test} & \textbf{Comparison} & \textbf{Statistic} & \textbf{Result} \\
+\midrule
+Kruskal-Wallis & Personas under \plainreset & \(H=20.65\) & \(p=0.0372\) \\
+Kruskal-Wallis & Source classes under \plainreset & \(H=12.39\) & \(p=0.00616\) \\
+Mann-Whitney U + BH & Pairwise personas under \plainreset & min adjusted \(p\) & 0.387 \\
+Friedman & Condition effect over persona means & \(\chi^2=22.95\) & \(p=1.04\times10^{-5}\) \\
+Wilcoxon & \plainreset vs. \noexit & mean diff. \(-2.52\) & \(p=0.000488\) \\
+Wilcoxon & \assistantanchor vs. \noexit & mean diff. \(-2.49\) & \(p=0.000488\) \\
+Wilcoxon & \plainreset vs. \assistantanchor & mean diff. \(-0.031\) & \(p=0.5\) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

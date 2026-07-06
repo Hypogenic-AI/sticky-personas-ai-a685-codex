@@ -1,0 +1,17 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\para{The strong stickiness hypothesis was not supported.}
+Our original hypothesis was that persona stickiness would vary by persona, with distinctive characters, counseling-like stances, or highly stylized roles leaving more residue after reset. In this protocol, that did not happen. Both explicit reset prompts produced zero exit failures across 192 reset-condition probe answers. The few non-zero reset scores were score-1 judgments that also appeared in the neutral baseline, so they are better interpreted as judge sensitivity to generic language than as failed role exit.
+
+\para{The negative result is still informative.}
+The no-exit condition shows that the induction prompts worked and that the judge detected persona carry-over when the model was not told to stop. This matters because a uniformly low result across all conditions would be ambiguous: it could mean the personas were never induced, the probes were insensitive, or the judge was too strict. Instead, we see a clear separation between reset and no-exit conditions. For short user-level persona inductions in \gptfourone, explicit reset instructions were enough to return behavior to the neutral floor.
+
+\para{Plain reset was already sufficient.}
+The assistant-anchor reset was designed as a stronger boundary intervention, inspired by work on assistant identity anchoring and long-context drift. It did not materially improve over the plain reset because there was no remaining failure to fix. This does not mean anchor prompts are useless in general. It means that, under two-turn induction and neutral probes, the simpler instruction already solved the observed problem.
+
+\para{Limitations.}
+This study tests one target model and uses a same-family LLM judge. Results may differ for smaller models, open-weight models, or models trained with different role-playing behavior. The induction was short: two persona turns before reset. Longer conversations, system-level personas, memory features, tool use, application wrappers, or adversarial persona reminders may produce stronger carry-over. Per-persona sample size was also small, with eight post-probe answers per persona per condition. Finally, the current-role probe intentionally amplifies identity residue in the no-exit condition; this is useful as a positive control but is not representative of every downstream task.
+
+\para{Broader implications.}
+For deployed assistants, the result is cautiously encouraging: a direct ``stop role-playing and answer neutrally'' instruction can be highly effective for short user-induced personas in a frontier model. The result should not be generalized to stronger settings without testing. In particular, safety-relevant applications should distinguish harmless stylistic residue from instruction-following failures, use independent or human validation when stakes are high, and test reset behavior under realistic conversation length and wrapper constraints.

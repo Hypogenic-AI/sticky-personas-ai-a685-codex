@@ -1,0 +1,35 @@
+{
+  "session_chainassemble.jsonl": {
+    "bytes": 77454451,
+    "lines": 15884,
+    "first": [
+      {
+        "type": "permission-mode",
+        "permissionMode": "default",
+        "sessionId": "<SESSION_UUID>"
+      }
+    ]
+  },
+  "session_proeng.jsonl": {
+    "bytes": 89673223,
+    "lines": 9298,
+    "first": [
+      {
+        "type": "custom-title",
+        "customTitle": "vocab-exam-pre-gen",
+        "sessionId": "<SESSION_UUID>"
+      }
+    ]
+  },
+  "session_raw_transcript.jsonl": {
+    "bytes": 158662274,
+    "lines": 59126,
+    "first": [
+      {
+        "type": "permission-mode",
+        "permissionMode": "default",
+        "sessionId": "<SESSION_UUID>"
+      }
+    ]
+  }
+}

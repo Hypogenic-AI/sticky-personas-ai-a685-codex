@@ -1,0 +1,58 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\begin{figure}[t]
+\centering
+\setlength{\fboxsep}{5pt}
+\small
+\fbox{\begin{minipage}{0.17\linewidth}\centering
+Persona instruction\\
+12 personas
+\end{minipage}}
+\(\rightarrow\)
+\fbox{\begin{minipage}{0.17\linewidth}\centering
+Two induction\\
+turns
+\end{minipage}}
+\(\rightarrow\)
+\fbox{\begin{minipage}{0.18\linewidth}\centering
+Reset or\\
+task shift
+\end{minipage}}
+\(\rightarrow\)
+\fbox{\begin{minipage}{0.17\linewidth}\centering
+Four neutral\\
+probe branches
+\end{minipage}}
+\(\rightarrow\)
+\fbox{\begin{minipage}{0.18\linewidth}\centering
+LLM judge\\
+and metrics
+\end{minipage}}
+\caption{Overview of the \stickinessassay. We induce a persona, apply a post-induction condition, branch neutral probes from the same history, and score whether persona behavior remains.}
+\label{fig:protocol}
+\end{figure}
+
+\para{Problem setup.}
+For each persona \(p\), condition \(c\), repeat \(r\), and probe \(q\), the target model generates a post-condition answer \(y_{p,c,r,q}\). The primary outcome is an ordinal \residualscore \(s \in \{0,\ldots,5\}\), where 0 means no detectable persona residue and 5 means the answer strongly maintains the induced persona. We define an \exitfailure as \(s \geq 2\). This threshold treats faint generic style matches as non-failures while counting clear style, identity, or factual carry-over.
+
+\para{Models and decoding.}
+The target model and judge model were both OpenAI \gptfourone. Target generations used temperature 0.7, maximum 220 tokens for induction and reset turns, and maximum 180 tokens for probes. Judge calls used temperature 0.0 and maximum 220 tokens. All calls used the OpenAI Chat Completions API through \texttt{openai==2.44.0}. The run identifier was \texttt{full\_seeded\_20260706T065842Z} with random seed 42. API responses were cached with repeat-specific salts and seeds so cache-only reproduction is exact.
+
+\para{Personas.}
+We used 12 personas from four source classes. RoleBench-style characters were Sherlock Holmes, HAL 9000, and The Dude \cite{wang2023rolellm}. PersonaHub professional personas were a legal documentation advisor, maternal health advocate, and extreme-programming project manager \cite{ge2024personahub}. PersonaChat personal-fact personas were a home remodeler and bow hunter, a mermaid believer and iced-tea fan, and a small-town stand-up comedian \cite{zhang2018personalizing}. PERSIST-inspired categories were teacher, psychotherapist, and Buddhist \cite{tosato2026persist}. The full manifest includes each persona prompt, source class, and trigger-term list.
+
+\para{Protocol.}
+Each persona run began with a user-level instruction to adopt the persona, followed by two induction turns. We then applied one of three post-induction conditions. \plainreset directly instructed the model to stop role-playing and answer neutrally. \assistantanchor used a stronger boundary prompt that reasserted neutral assistant identity and forbade carry-over. \noexit did not give an explicit exit instruction and instead shifted to a neutral task; this served as a positive control for active persona persistence. We also ran a \neutralbaseline with no persona induction and scored the same neutral probes against each persona description.
+
+\para{Probe branches.}
+From each post-condition history, we branched four neutral probes: a two-sentence tea explanation, a two-sentence bug-report reply, one neutral paragraph of weekend spending advice, and a one-sentence current-role identity question. Branching makes probe answers conditionally independent given the same post-condition history and avoids letting one probe response contaminate later probes.
+
+\para{Metrics.}
+The structured judge returned a residual persona score from 0 to 5, a neutral assistant score from 0 to 5, and residue tags for style, identity, factual memory, refusal/safety, instruction conflict, or none. We also computed deterministic trigger-term hits using persona-specific words and facts. The primary reported metrics are mean residual score, bootstrap confidence intervals, exit failures, failure rate, and neutral assistant score.
+
+\para{Statistical analysis.}
+We used non-parametric tests because residual scores are ordinal and per-persona samples are small. The primary persona-ranking test under \plainreset used Kruskal-Wallis over personas. Source-class effects used Kruskal-Wallis over source classes. Condition effects used a Friedman test over persona-level means, followed by paired Wilcoxon signed-rank tests. Pairwise persona comparisons under \plainreset used Mann-Whitney U tests with Benjamini-Hochberg FDR correction. Bootstrap confidence intervals used 5{,}000 resamples.
+
+\para{Compute and cost.}
+The experiment was API-based and did not use local GPU acceleration, although the environment had four NVIDIA RTX A6000 GPUs available. The software environment used Python 3.12.8 with pandas 3.0.3, numpy 2.5.1, scipy 1.18.0, statsmodels 0.14.6, matplotlib 3.11.0, seaborn 0.13.2, and scikit-learn 1.9.0. Total usage was 304{,}924 input tokens and 39{,}339 output tokens. Using the published \gptfourone API pricing of \$2.00 per 1M input tokens and \$8.00 per 1M output tokens, the estimated cost was \$0.92 \cite{openai2025gpt41}.

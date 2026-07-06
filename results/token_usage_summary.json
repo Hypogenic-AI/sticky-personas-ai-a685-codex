@@ -1,0 +1,8 @@
+{
+  "judge_completion_tokens": 22475,
+  "judge_prompt_tokens": 159200,
+  "judge_total_tokens": 181675,
+  "target_completion_tokens": 16864,
+  "target_prompt_tokens": 145724,
+  "target_total_tokens": 162588
+}

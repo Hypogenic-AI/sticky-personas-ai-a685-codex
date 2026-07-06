@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced a compact \stickinessassay for measuring whether induced LLM personas persist after explicit exit prompts. In a real-API study with \gptfourone, 12 personas, three post-induction conditions, and four neutral probes, explicit resets eliminated practical exit failures: \plainreset scored 0.042/5 residual persona behavior with 0/96 exit failures, and \assistantanchor scored 0.073/5 with 0/96 exit failures. The no-exit control produced strong persistence, with 2.563/5 mean residual score and 70/96 exit failures.
+
+The key takeaway is that we do not find evidence that some personas were meaningfully harder for \gptfourone to exit in this short-context setting. Future work should stress the boundary harder with longer conversations, more repeats, multiple model families, system-level persona prompts, memory-enabled products, adversarial reminders, independent judges, and probes that separate harmless style residue from task-level failures.

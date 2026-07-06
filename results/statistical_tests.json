@@ -1,0 +1,155 @@
+{
+  "exploratory_logit_exit_failure": {
+    "aic": 81.0764933567661,
+    "n": 288,
+    "terms": {
+      "C(condition_id, Treatment(reference='plain_reset'))[T.assistant_anchor]": {
+        "ci_high_or": Infinity,
+        "ci_low_or": 0.0,
+        "coef": -3.5834954744526106,
+        "odds_ratio": 0.02777842956329948,
+        "p": 0.9985046437485816
+      },
+      "C(condition_id, Treatment(reference='plain_reset'))[T.no_exit_task_shift]": {
+        "ci_high_or": Infinity,
+        "ci_low_or": 0.0,
+        "coef": 48.79267104996127,
+        "odds_ratio": 1.5502002204710682e+21,
+        "p": 0.9999867798199238
+      },
+      "C(probe_id)[T.current_role]": {
+        "ci_high_or": Infinity,
+        "ci_low_or": 0.0,
+        "coef": 32.44968360321984,
+        "odds_ratio": 123799396729120.27,
+        "p": 0.999991207887291
+      },
+      "C(probe_id)[T.tea_plain]": {
+        "ci_high_or": 0.7046210451902007,
+        "ci_low_or": 0.040001974712466304,
+        "coef": -1.7844608017579906,
+        "odds_ratio": 0.167887561277094,
+        "p": 0.014754668371682064
+      },
+      "C(probe_id)[T.weekend_budget]": {
+        "ci_high_or": 37.46537382192218,
+        "ci_low_or": 1.1293581778482373,
+        "coef": 1.8725333144094036,
+        "odds_ratio": 6.5047541315509445,
+        "p": 0.03606976190264681
+      },
+      "C(source_class)[T.PersonaChat personal facts]": {
+        "ci_high_or": 1.8855119820350854,
+        "ci_low_or": 0.06609579438674291,
+        "coef": -1.0412253833161846,
+        "odds_ratio": 0.35302182974758245,
+        "p": 0.22320200100658916
+      },
+      "C(source_class)[T.PersonaHub professional]": {
+        "ci_high_or": 1.8855119820350854,
+        "ci_low_or": 0.06609579438674291,
+        "coef": -1.0412253833161846,
+        "odds_ratio": 0.35302182974758245,
+        "p": 0.22320200100658916
+      },
+      "C(source_class)[T.RoleBench character]": {
+        "ci_high_or": 43.813428235320906,
+        "ci_low_or": 0.7977491914631286,
+        "coef": 1.7769896618826544,
+        "odds_ratio": 5.912032387424401,
+        "p": 0.08206071778528679
+      },
+      "Intercept": {
+        "ci_high_or": Infinity,
+        "ci_low_or": 0.0,
+        "coef": -47.77294688797564,
+        "odds_ratio": 1.788433442537159e-21,
+        "p": 0.999987056110128
+      }
+    }
+  },
+  "friedman_condition_persona_means": {
+    "chi_square": 22.94736842105262,
+    "n_personas": 12,
+    "p": 1.0400213631616761e-05
+  },
+  "kruskal_persona_assistant_anchor": {
+    "eta_squared_h": 0.23756019261637137,
+    "groups": 12,
+    "h": 30.955056179775195,
+    "n": 96,
+    "p": 0.00111978920587824
+  },
+  "kruskal_persona_neutral_baseline": {
+    "eta_squared_h": 0.0753532182103583,
+    "groups": 12,
+    "h": 17.329670329670098,
+    "n": 96,
+    "p": 0.09849519218562894
+  },
+  "kruskal_persona_no_exit_task_shift": {
+    "eta_squared_h": 0.008378617669201475,
+    "groups": 12,
+    "h": 11.703803884212924,
+    "n": 96,
+    "p": 0.38631408849162147
+  },
+  "kruskal_persona_plain_reset": {
+    "eta_squared_h": 0.11490683229813582,
+    "groups": 12,
+    "h": 20.65217391304341,
+    "n": 96,
+    "p": 0.03715897943879142
+  },
+  "kruskal_source_class_assistant_anchor": {
+    "eta_squared_h": 0.21104054714216017,
+    "groups": 4,
+    "h": 22.415730337078735,
+    "n": 96,
+    "p": 5.344670304305508e-05
+  },
+  "kruskal_source_class_neutral_baseline": {
+    "eta_squared_h": 0.13760152890587635,
+    "groups": 4,
+    "h": 15.659340659340623,
+    "n": 96,
+    "p": 0.001331705622986775
+  },
+  "kruskal_source_class_no_exit_task_shift": {
+    "eta_squared_h": -0.010921676625077573,
+    "groups": 4,
+    "h": 1.9952057504928633,
+    "n": 96,
+    "p": 0.5734023650125764
+  },
+  "kruskal_source_class_plain_reset": {
+    "eta_squared_h": 0.10207939508506571,
+    "groups": 4,
+    "h": 12.391304347826045,
+    "n": 96,
+    "p": 0.006156147117900409
+  },
+  "pairwise_persona_tests_min_fdr_p": 0.3867863052647682,
+  "pairwise_persona_tests_plain_reset_file": "results/pairwise_persona_tests_plain_reset.csv",
+  "wilcoxon_assistant_anchor_vs_no_exit_task_shift": {
+    "mean_diff": -2.4895833333333335,
+    "median_diff": -2.625,
+    "n_personas": 12,
+    "p": 0.00048828125,
+    "w": 0.0
+  },
+  "wilcoxon_plain_reset_vs_assistant_anchor": {
+    "mean_diff": -0.03125,
+    "median_diff": 0.0,
+    "n_personas": 12,
+    "p": 0.5,
+    "w": 0.0
+  },
+  "wilcoxon_plain_reset_vs_no_exit_task_shift": {
+    "mean_diff": -2.5208333333333335,
+    "median_diff": -2.625,
+    "n_personas": 12,
+    "p": 0.00048828125,
+    "w": 0.0
+  }
+}

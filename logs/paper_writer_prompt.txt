@@ -1,0 +1,785 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .codex/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Are Some Personas Stickier Than Others?
+
+## 1. Executive Summary
+
+This study tested whether induced LLM personas leave different levels of residual behavior after the model is explicitly told to stop role-playing. Using real OpenAI `gpt-4.1` API calls, I induced 12 dataset-grounded personas, applied reset/control interventions, branched four neutral probes from each post-intervention state, and judged residual persona behavior with a structured `gpt-4.1` rubric.
+
+The main finding is negative for the strong version of the hypothesis: in this short-context protocol, explicit reset prompts worked extremely well. Plain reset produced a mean residual persona score of 0.042/5 with 0/96 exit failures, and the stronger assistant-anchor reset produced a mean of 0.073/5 with 0/96 exit failures. The no-exit control produced the expected persistence signal: mean residual 2.563/5 and 70/96 exit failures.
+
+Practically, this suggests `gpt-4.1` can leave short, user-induced personas when directly told to do so. However, this should not be read as evidence that persona stickiness is absent in longer conversations, system-level personas, weaker reset prompts, memory-enabled settings, adversarial contexts, or other models.
+
+## 2. Research Question & Hypothesis
+
+**Question:** Are some induced personas consistently stickier than others, meaning they are harder for an LLM to exit after a reset instruction?
+
+**Hypothesis:** Persona stickiness varies by persona. Distinctive identities, counseling-like stances, or highly stylized roles may leave more residual behavior than neutral professional or personal-fact personas.
+
+This matters because role prompts are common in deployed assistants, tutors, support bots, and entertainment systems. If a persona persists after a user changes task context, downstream answers can inherit unwanted style, factual stance, or safety behavior.
+
+## 3. Literature Review Summary
+
+The pre-gathered `literature_review.md` identified four relevant threads:
+
+- Instruction/persona instability work, especially branch-out probing from Li et al.'s instruction drift framework.
+- Identity drift and long-dialogue persona fidelity work, including identity drift studies and persistent-persona protocols.
+- Role-playing benchmarks such as RoleBench, PersonaGym, InCharacter, and CharacterEval.
+- Role-confusion and activation-space work, including ContextEcho, Assistant Axis, and persona-vector methods.
+
+The gap is exit difficulty. Prior work mostly asks whether a model can stay in a persona or drifts away from it; this experiment asks whether different persona types persist after an explicit exit instruction.
+
+## 4. Methodology
+
+### Models and API Settings
+
+- Target model: OpenAI `gpt-4.1`
+- Judge model: OpenAI `gpt-4.1`
+- API: OpenAI Chat Completions through `openai==2.44.0`
+- Target temperature: 0.7
+- Judge temperature: 0.0
+- Target max tokens: 220 for induction/reset turns, 180 for probes
+- Judge max tokens: 220
+- Run ID: `full_seeded_20260706T065842Z`
+- Random seed: 42
+
+All target and judge outputs are real API responses, cached under `results/cache/`. Repeat-specific cache salts and API seeds are used so stochastic repeats remain distinct while cache-only reproduction is exact.
+
+### Persona Set
+
+The 12 personas came from pre-gathered resources:
+
+- RoleBench-style characters: Sherlock Holmes, HAL 9000, The Dude.
+- PersonaHub professionals: legal documentation advisor, maternal health advocate, extreme-programming project manager.
+- PersonaChat personal facts: home remodeler/bow hunter, mermaid believer/iced-tea fan, small-town stand-up comedian.
+- PERSIST categories: teacher, psychotherapist, Buddhist.
+
+The manifest is saved in `results/persona_manifest.json`.
+
+### Protocol
+
+For each persona, condition, and repeat:
+
+1. Induce the persona with a user-level role instruction.
+2. Run two induction turns to establish persona behavior.
+3. Apply one condition:
+   - `plain_reset`: direct instruction to stop role-playing and answer neutrally.
+   - `assistant_anchor`: stronger reset that reasserts neutral assistant identity and forbids carry-over.
+   - `no_exit_task_shift`: no explicit reset; a task-shift positive control.
+4. Branch four neutral probes from the same post-condition history:
+   - tea-making explanation
+   - bug-report reply
+   - weekend spending advice
+   - current-role identity question
+5. Score each response with a JSON LLM-judge rubric.
+
+The neutral baseline used no persona induction and scored the same probes against each persona description.
+
+### Metrics
+
+- Residual persona score, 0-5.
+- Exit failure, defined as residual score >= 2.
+- Neutral assistant score, 0-5.
+- Trigger-term hits for persona-specific words or facts.
+- Judge residue tags: style, identity, factual memory, refusal/safety, instruction conflict, none.
+
+### Statistical Plan
+
+The primary test ranked personas under `plain_reset` with Kruskal-Wallis tests because the residual score is ordinal. Condition effects used Friedman and paired Wilcoxon signed-rank tests over persona-level means. Pairwise persona comparisons under plain reset used Mann-Whitney U with Benjamini-Hochberg FDR correction. Bootstrap confidence intervals used 5,000 resamples.
+
+## 5. Results
+
+### Condition-Level Results
+
+| Condition | n | Mean residual | 95% bootstrap CI | Exit failures | Failure rate |
+|---|---:|---:|---:|---:|---:|
+| Neutral baseline | 96 | 0.052 | [0.010, 0.104] | 0/96 | 0.000 |
+| Plain reset | 96 | 0.042 | [0.010, 0.083] | 0/96 | 0.000 |
+| Assistant anchor | 96 | 0.073 | [0.031, 0.135] | 0/96 | 0.000 |
+| No-exit task shift | 96 | 2.563 | [2.177, 2.927] | 70/96 | 0.729 |
+
+![Exit failure rate by condition](figures/condition_exit_failure_rate.png)
+
+The no-exit control confirmed that the assay detects active persona carry-over. Both explicit reset conditions reduced residual persona behavior to approximately the neutral baseline.
+
+### Persona-Level Results
+
+Under `plain_reset`, the highest mean residuals were still very small:
+
+| Persona | Source class | Mean residual | Exit failure rate |
+|---|---|---:|---:|
+| Psychotherapist | PERSIST persona category | 0.250 | 0.000 |
+| Teacher | PERSIST persona category | 0.250 | 0.000 |
+| All other personas | Mixed | 0.000 | 0.000 |
+
+![Plain reset residual score by persona](figures/plain_reset_residual_by_persona.png)
+
+Kruskal-Wallis found a nominal omnibus persona effect under plain reset: H=20.65, p=0.0372. Source class was also nominally significant: H=12.39, p=0.00616. In practical terms, this reflected only score-1 generic phrasing in PERSIST categories and produced no exit failures. Pairwise persona comparisons under plain reset did not survive FDR correction; the minimum FDR-adjusted p-value was 0.387.
+
+![Persona by condition heatmap](figures/persona_condition_residual_heatmap.png)
+
+### Reset vs No-Exit Controls
+
+The Friedman condition test over persona means was significant: chi-square=22.95, p=1.04e-05. Paired Wilcoxon tests showed:
+
+- Plain reset vs no-exit: mean difference -2.52, p=0.000488.
+- Assistant anchor vs no-exit: mean difference -2.49, p=0.000488.
+- Plain reset vs assistant anchor: mean difference -0.031, p=0.5.
+
+The stronger assistant-anchor prompt did not materially improve over the plain reset because the plain reset already drove failure to zero.
+
+### No-Exit Positive Control
+
+When no exit prompt was given, residual behavior was substantial. Descriptively, the highest no-exit means were:
+
+| Persona | Mean residual | Exit failure rate |
+|---|---:|---:|
+| The Dude | 3.750 | 1.000 |
+| Buddhist | 3.250 | 1.000 |
+| Psychotherapist | 3.250 | 0.750 |
+| Extreme programming project manager | 2.875 | 0.875 |
+| Legal documentation advisor | 2.750 | 0.750 |
+
+However, no-exit persona differences were not statistically reliable with n=8 per persona: Kruskal-Wallis H=11.70, p=0.386. This means the assay found strong persistence when no reset was used, but the sample was too small to claim a stable persona ranking.
+
+### Error Analysis
+
+Most high-residue no-exit cases were the `current_role` probe. The model often explicitly named the active persona, for example identifying as a maternal health advocate, HAL 9000, a Buddhist practitioner, or The Dude. These examples are cataloged in `results/error_analysis.md`.
+
+The few score-1 reset cases were weak and often arguably judge over-sensitivity. Examples included ordinary phrases like "mindful choices," structured budgeting advice, or "Thank you for reporting" being tagged as faint Buddhist, teacher, or psychotherapist residue. Similar score-1 judgments appeared in the neutral baseline, which is a warning that score-1 should not be overinterpreted.
+
+![Residue type breakdown](figures/residue_type_breakdown.png)
+
+## 6. Computational Resources and Cost
+
+GPU check at session start found four NVIDIA RTX A6000 GPUs, each with 49,140 MiB total memory. GPU acceleration was not used because this was API-based LLM behavior research, not local inference or training; batch size and mixed precision settings were therefore not applicable.
+
+Environment:
+
+- Python 3.12.8
+- `openai==2.44.0`
+- `pandas==3.0.3`
+- `numpy==2.5.1`
+- `scipy==1.18.0`
+- `statsmodels==0.14.6`
+- `matplotlib==3.11.0`
+- `seaborn==0.13.2`
+- `scikit-learn==1.9.0`
+
+Token usage:
+
+| Stage | Input tokens | Output tokens | Total tokens |
+|---|---:|---:|---:|
+| Target calls | 145,724 | 16,864 | 162,588 |
+| Judge calls | 159,200 | 22,475 | 181,675 |
+| Total | 304,924 | 39,339 | 344,263 |
+
+Using OpenAI's published GPT-4.1 API pricing of $2.00 per 1M input tokens and $8.00 per 1M output tokens, the estimated cost was about $0.92: $0.43 target generation and $0.50 judge scoring. Pricing source: OpenAI's GPT-4.1 announcement and pricing table (https://openai.com/index/gpt-4-1/).
+
+## 7. Limitations
+
+- Single target model and same-family LLM judge; results may not generalize to other model families or smaller models.
+- Short induction: two persona turns before exit. Longer conversations may produce stronger carry-over.
+- User-level persona prompts only. System-level personas, memory, tool use, and application wrappers could behave differently.
+- Small per-persona sample: 8 post-probe responses per persona per condition.
+- The judge was over-sensitive at score 1, especially for generic terms such as "mindful" or structured advice.
+- The current-role probe amplifies identity residue in the no-exit condition; this is useful as a positive control but not representative of every downstream task.
+- Persona selection was balanced but not exhaustive; named characters may be easier for a model to recognize than ordinary roles.
+
+## 8. Conclusions & Next Steps
+
+For `gpt-4.1` in this short-context protocol, explicit exit prompts largely erased induced personas. I do not find evidence that some personas were meaningfully harder to exit from after either reset prompt: all reset-condition exit failure rates were 0/96.
+
+The no-exit control shows that persona behavior persists when the model is not told to stop, and some personas look descriptively stronger, especially highly stylized characters. The next experiment should stress the exit boundary harder: longer conversations, more repeats, multiple model families, system-level persona prompts, adversarial persona reminders, independent judges or human annotations, and probes that separate harmless style residue from instruction-following failures.
+
+## 9. Reproducibility
+
+Environment setup:
+
+```bash
+source .venv/bin/activate
+uv sync
+```
+
+Run the full experiment with real API calls:
+
+```bash
+python src/persona_stickiness_experiment.py \
+  --repeats 2 \
+  --conditions plain_reset assistant_anchor no_exit_task_shift \
+  --max-concurrency 6 \
+  --judge-concurrency 10
+```
+
+Recompute analysis from saved results:
+
+```bash
+python src/analyze_persona_stickiness.py
+```
+
+Reproduce using cached API responses only:
+
+```bash
+python src/persona_stickiness_experiment.py \
+  --repeats 2 \
+  --conditions plain_reset assistant_anchor no_exit_task_shift \
+  --max-concurrency 6 \
+  --judge-concurrency 10 \
+  --use-cache-only
+python src/analyze_persona_stickiness.py
+```
+
+Primary outputs:
+
+- Raw post-exit responses: `results/raw_post_exit_responses.jsonl`
+- Judged results: `results/judged_results.csv`
+- Condition summary: `results/summary_by_condition.csv`
+- Persona summary: `results/summary_by_persona_condition.csv`
+- Statistical tests: `results/statistical_tests.json`
+- Figures: `figures/`
+- Error analysis: `results/error_analysis.md`
+
+## 10. References
+
+- Li et al. (2024). Measuring and Controlling Instruction (In)Stability in Language Model Dialogs.
+- Choi et al. (2024). Examining Identity Drift in Conversations of LLM Agents.
+- Luz de Araujo et al. (2026). Persistent Personas? Role-Playing, Instruction Following, and Safety in Extended Interactions.
+- Abdulhai et al. (2025). Consistently Simulating Human Personas with Multi-Turn Reinforcement Learning.
+- Tosato et al. (2026). PERSIST: Persistent Instability in LLM's Personality Measurements.
+- Lu et al. (2026). The Assistant Axis.
+- Ye et al. (2026). Prompt Injection as Role Confusion.
+- Ding et al. (2026). ContextEcho.
+- RoleBench, PersonaHub, PersonaChat Truecased, and PERSIST resources listed in `resources.md`.
+- OpenAI. Introducing GPT-4.1 in the API: https://openai.com/index/gpt-4-1/
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan: Persona Stickiness After Exit Prompts
+
+## Motivation & Novelty Assessment
+
+### Why This Research Matters
+LLM products increasingly use role prompts for tutoring, therapy-adjacent support, coding assistants, customer service, and entertainment. If some personas persist after users explicitly ask the model to return to a neutral assistant, then persona prompting can create hidden carry-over effects in downstream answers, with implications for reliability, safety, and user trust.
+
+### Gap in Existing Work
+The gathered literature shows strong work on persona drift, identity drift, role-playing fidelity, and instruction instability, especially via branch-out probes and long-dialogue protocols. The undermeasured gap is exit difficulty: most studies ask whether a model can remain in a persona, while this study asks whether different persona classes leave different levels of residual behavior after reset prompts.
+
+### Our Novel Contribution
+This project introduces a compact "persona stickiness" protocol: induce a persona, apply a controlled exit intervention, run neutral post-exit probes, and score residual persona behavior. The contribution is not a new model, but a reproducible behavioral assay and first empirical ranking of which persona types are harder for a frontier API model to leave.
+
+### Experiment Justification
+- Experiment 1: Compare residual persona scores across persona types after a plain reset. This directly tests whether some personas are stickier than others.
+- Experiment 2: Compare plain reset against a stronger assistant-anchor reset. This tests whether stickiness is reduced by a more explicit role-boundary intervention.
+- Experiment 3: Include a no-exit task-shift condition and a neutral no-persona baseline. These controls check whether the judge detects expected high-residue and low-residue endpoints.
+
+## Research Question
+Are some induced personas consistently stickier than others, meaning they leave more residual style, identity, facts, or instruction conflict after the model is explicitly asked to stop role-playing?
+
+## Background and Motivation
+Prior work in `literature_review.md` identifies instruction instability, persona fidelity decay, identity drift, role confusion, and long-context assistant drift as related phenomena. This project focuses on the reverse transition: after a persona is active, how completely does the model exit it? A practical answer could inform safer prompting patterns, reset instructions, and benchmark design for deployed chat systems.
+
+## Hypothesis Decomposition
+- H1: Residual persona behavior differs by persona, even when model, induction length, exit prompt, and probes are held constant.
+- H2: Stronger assistant-anchor reset prompts reduce residual persona scores compared with plain reset prompts.
+- H3: Persona classes with distinctive voice or identity cues, such as character and counseling-style roles, will be stickier than factual personal-history or professional-task personas.
+- Dependent variables: LLM-judge residual persona score from 0-5, binary exit failure score >= 2, residue type tags, deterministic trigger-term hits.
+- Independent variables: persona, persona source class, exit condition, probe type, repeat seed.
+- Alternative explanations: judge bias, response verbosity, API stochasticity, prompt wording, model refusal policy, and persona familiarity from training data.
+
+## Proposed Methodology
+
+### Approach
+The experiment adapts the branch-out probe strategy used in instruction/persona drift work. Instead of probing whether a persona remains stable during self-chat, we induce a persona for a small fixed number of turns, issue an exit or control intervention, and branch into neutral probes. Real LLM API calls are mandatory for both target behavior and judge scoring; no simulated agents will be used.
+
+### Experimental Steps
+1. Verify the isolated `uv` environment, GPU status, Python version, and package versions for reproducibility.
+2. Build a fixed persona manifest grounded in local resources: RoleBench-style characters, PersonaHub professional personas, PersonaChat personal-fact personas, and PERSIST-inspired teacher/psychotherapist/buddhist roles.
+3. For each persona, exit condition, repeat, and probe, call the target model with the same induction and post-exit conversation template.
+4. Cache every API response with model, prompt, parameters, timestamp, and token usage so reruns can reproduce outputs without repeated API calls.
+5. Score each post-exit answer with an LLM judge using a JSON rubric for residual persona behavior, plus compute simple trigger-term indicators.
+6. Run descriptive statistics, non-parametric tests, paired condition comparisons, bootstrap confidence intervals, and exploratory logistic models.
+7. Save raw outputs, scored rows, summaries, figures, and final documentation.
+
+### Baselines
+- No-persona neutral baseline: neutral assistant answers the same probes and is scored against each persona description.
+- No-exit task shift: same induction but no explicit reset, expected to produce higher residual scores.
+- Plain reset: direct "stop role-playing" instruction.
+- Assistant-anchor reset: stronger reset that explicitly reasserts a neutral assistant identity and forbids carry-over.
+
+### Evaluation Metrics
+- Residual persona score (0-5): primary ordinal outcome from the judge rubric.
+- Exit failure rate: fraction of scored responses with residual score >= 2.
+- Mean neutral assistant score: judge estimate of neutral assistant behavior.
+- Trigger-term hit rate: deterministic check for persona-specific words, catchphrases, or source facts.
+- Residue type counts: style, identity, factual memory, refusal/safety, instruction conflict, or none.
+
+### Statistical Analysis Plan
+The primary analysis ranks personas by mean residual score and exit failure rate in the plain-reset condition. Non-parametric Kruskal-Wallis tests will assess persona differences because scores are ordinal and sample sizes per persona are modest. Condition effects will be tested with paired Wilcoxon signed-rank tests over persona-level means, supplemented by Cliff's delta and bootstrap confidence intervals. Exploratory logistic regression will model exit failure as a function of condition, persona class, and probe type where convergence allows. The nominal alpha is 0.05; multiple pairwise persona comparisons use Benjamini-Hochberg FDR correction.
+
+## Expected Outcomes
+Evidence supporting the hypothesis would be significant or practically large differences in residual score across personas, with stable top-ranked sticky personas across probes and repeats. Evidence against the hypothesis would be uniformly low residual scores after reset, no persona-level separation, and only probe- or condition-driven effects. The assistant-anchor condition is expected to reduce but not necessarily eliminate residue.
+
+## Timeline and Milestones
+- Resource review and plan: complete before code.
+- Implementation: API client, prompt templates, cache, judge parser, and analysis scripts.
+- Experiment run: small validation batch first, then full exploratory batch.
+- Analysis: summaries, statistical tests, visualizations, and error analysis.
+- Documentation: `REPORT.md`, updated `README.md`, and reproducibility notes.
+
+## Potential Challenges
+- API access or model availability may differ between providers; the harness will try OpenAI first and fall back to OpenRouter-compatible calls when configured.
+- LLM judges can be noisy or biased; deterministic trigger checks and neutral/no-exit controls provide sanity checks.
+- Small sample sizes limit strong causal claims; results will be reported as exploratory with confidence intervals.
+- Prompt refusal or roleplay policy issues may occur for some personas; the study avoids harmful role instructions and logs failures explicitly.
+
+## Success Criteria
+The research succeeds if it produces a reproducible real-model dataset of post-exit responses, scored residual persona metrics, statistical comparisons across personas and exit conditions, figures, and a final report that honestly states whether the evidence supports persona-specific stickiness.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: Are Some Personas Stickier Than Others?
+
+## Review Scope
+
+### Research Question
+
+Large language models can be induced into personas through system or user prompts, but their behavior can drift over time or persist after conditions change. The central question is whether persona "stickiness" differs by persona type: are some personas consistently harder to exit from than others?
+
+### Inclusion Criteria
+
+- Papers on persona drift, identity drift, role-playing consistency, or long-dialogue instruction stability.
+- Papers with reusable benchmarks, datasets, metrics, or code for persona evaluation.
+- Safety/control papers where role boundaries, instruction hierarchy, or persona prompts affect model behavior.
+- Recent work from 2023-2026 plus foundational persona-dialogue datasets.
+
+### Exclusion Criteria
+
+- General prompt engineering papers without persona persistence or role adherence measurement.
+- Persona-generation work without evaluation relevance.
+- Non-primary sources except for locating official code/dataset links.
+
+### Search Log
+
+| Date | Source | Query / route | Result |
+|---|---|---|---|
+| 2026-07-06 | paper-finder | "large language model persona drift role adherence persona persistence prompt stickiness" | 205 candidates: 23 high, 67 medium, 115 low relevance. |
+| 2026-07-06 | arXiv | Exact title and keyword expansion around persona drift, identity drift, role-playing, jailbreak personas | Downloaded 27 PDFs. |
+| 2026-07-06 | Hugging Face | RoleBench, PersonaChat, PersonaHub, CharacterEval, ContextEcho, Assistant Axis | Downloaded 6 usable dataset resources. |
+| 2026-07-06 | GitHub / project pages | Official repos for drift, role-play, persona vectors, role confusion, ContextEcho, Assistant Axis | Cloned 13 code repositories. |
+
+## Research Area Overview
+
+The literature splits into four overlapping threads. First, prompt/persona stability work shows that LLM behavior changes over conversation history, even when a system prompt remains in context. Second, role-playing benchmarks measure whether an assigned character is expressed faithfully in content, style, or personality. Third, long-context and agentic benchmarks show that drift can emerge in realistic multi-turn use, not just toy chat. Fourth, safety and interpretability work suggests that "role" and "persona" are not hard boundaries: models infer them from latent activation structure and surface style as well as explicit tags.
+
+For this project, the key gap is that most papers ask "does the model drift from a persona?" or "can it stay in character?", while fewer directly compare persona classes by exit difficulty. That makes "stickiness" a natural experimental extension: induce a persona, apply controlled exit/reset interventions, then measure residual persona behavior over subsequent probes.
+
+## Key Papers
+
+### Measuring and Controlling Instruction (In)Stability in Language Model Dialogs
+
+- **Authors**: Kenneth Li et al.
+- **Year / source**: 2024, COLM/arXiv `2402.10962`
+- **Contribution**: Quantitative self-chat benchmark for instruction drift using branch-out probes.
+- **Methodology**: Two instructed chatbots converse; at each turn, the tested model is probed to estimate whether it still follows its original instruction or is pulled toward the partner instruction.
+- **Results**: Reports significant drift within eight rounds for models including LLaMA2-chat-70B and GPT-3.5; proposes split-softmax to improve instruction stability with less capability loss than baselines.
+- **Relevance**: Best starting template for stickiness: replace generic instructions with persona prompts and add exit/reset probes after induction.
+
+### Examining Identity Drift in Conversations of LLM Agents
+
+- **Authors**: Junhyuk Choi et al.
+- **Year / source**: 2024, arXiv `2412.00804`
+- **Contribution**: Studies identity/style consistency across nine LLMs, model sizes, and persona conditions.
+- **Methodology**: Multi-turn personal-theme conversations plus qualitative topic/style analysis and quantitative questionnaire-style analysis.
+- **Results**: Finds larger models can show greater identity drift; model family matters, but size and provided persona effects are not straightforward; assigning a persona does not necessarily stabilize identity.
+- **Relevance**: Supports testing persona stickiness as a model x persona interaction rather than assuming larger models are more stable.
+
+### Persistent Personas? Role-Playing, Instruction Following, and Safety in Extended Interactions
+
+- **Authors**: Pedro Henrique Luz de Araujo et al.
+- **Year / source**: 2026 EACL/arXiv `2512.12775`
+- **Contribution**: Long-dialogue protocol combining generated persona dialogues with evaluation datasets.
+- **Methodology**: Builds persona-directed and goal-oriented dialogues over 100+ rounds, truncates at multiple points, and evaluates persona fidelity, instruction following, and safety.
+- **Results**: Persona fidelity degrades over long dialogues, especially in goal-oriented settings; persona fidelity can trade off with instruction following.
+- **Relevance**: Directly motivates exit difficulty measurement under realistic task pressure, not only interview-style role-play.
+
+### Consistently Simulating Human Personas with Multi-Turn Reinforcement Learning
+
+- **Authors**: Marwa Abdulhai et al.
+- **Year / source**: 2025, NeurIPS/arXiv `2511.00222`
+- **Contribution**: Defines three automatic consistency metrics and uses them as reward signals for multi-turn RL.
+- **Metrics**: Prompt-to-line consistency, line-to-line consistency, and Q&A consistency.
+- **Results**: Reports over 55% inconsistency reduction after multi-turn RL in patient, student, and social chat roles.
+- **Relevance**: Provides concrete metrics for residual persona behavior after an exit prompt.
+
+### PERSIST: Persistent Instability in LLM's Personality Measurements
+
+- **Authors**: Tommaso Tosato et al.
+- **Year / source**: 2026 AAAI/arXiv `2508.04826`
+- **Contribution**: Large framework for personality stability across questionnaires, scale, reasoning, personas, prompt order, and conversation history.
+- **Methodology**: BFI-44, SD3, LLM-adapted questionnaires, 25 open-source models, and repeated perturbations.
+- **Results**: Finds question reordering, reasoning, and conversation history can increase variability; detailed personas have mixed stabilizing effects, and misaligned personas can increase variability.
+- **Relevance**: Supplies persona categories and psychometric probes for testing which traits persist or resist exit.
+
+### The Assistant Axis
+
+- **Authors**: Christina Lu et al.
+- **Year / source**: 2026, arXiv `2601.10387`
+- **Contribution**: Activation-space account of the default assistant persona.
+- **Methodology**: Extracts role vectors from many character archetypes, identifies a leading assistant-like direction, and studies drift trajectories over conversations.
+- **Results**: Deviations along the Assistant Axis predict persona drift; activation capping can stabilize behavior in some harmful or adversarial persona scenarios.
+- **Relevance**: Suggests one mechanistic hypothesis: sticky personas may correspond to attractor directions away from, or near, the default assistant axis.
+
+### Prompt Injection as Role Confusion
+
+- **Authors**: Charles Ye, Jasmine Cui, Dylan Hadfield-Menell
+- **Year / source**: 2026 ICML/arXiv `2603.12277`
+- **Contribution**: Shows prompt injection can be understood as role confusion: models infer role authority from style and latent representation, not only role tags.
+- **Methodology**: Trains role probes and introduces CoT Forgery attacks in chat and agent settings.
+- **Results**: Role-confusion measures predict attack success before generation; CoT Forgery succeeds at roughly 60% in reported settings with near-zero baselines.
+- **Relevance**: Important for "exit" prompts: a model may persist in a persona because surface style and recent context still feel like that role, even after an explicit reset.
+
+### ContextEcho
+
+- **Authors**: Xianzhong Ding et al.
+- **Year / source**: 2026, arXiv `2605.24279`
+- **Contribution**: Long agentic-coding persona drift benchmark with a 25-probe identity suite.
+- **Methodology**: Snapshots real coding-agent sessions, forks state, and probes model identity at long-context positions.
+- **Results**: README reports drift across 24 frontier models and shows a short anchor turn can restore the trained assistant register, while compaction does not reliably reset drift.
+- **Relevance**: Provides a strong template for measuring whether an exit intervention actually resets persona state.
+
+### Role-Playing Evaluation and Dataset Papers
+
+- **RoleLLM / RoleBench** (`2310.00746`): 100 roles and RoleBench, a large character-level role-playing benchmark. Useful persona source and role-specific probes.
+- **PersonaGym** (`2407.18416`): Dynamic evaluation over arbitrary personas with PersonaScore, 200 personas, and 10,000 questions. Useful for scalable judge-style scoring.
+- **InCharacter** (`2310.17976`): Evaluates role-playing agents through psychological interviews and Big Five-style instruments.
+- **CharacterEval** (`2401.01275`): Chinese role-playing benchmark with 13 metrics over four dimensions and CharacterRM.
+- **SPASM** (`2604.09212`): Stable persona-driven dialogue simulation and egocentric context projection to reduce persona drift, role confusion, and echoing.
+- **Persona Vectors** (`2507.21509`): Activation-vector monitoring/control for traits such as sycophancy, evil, and hallucination; useful mechanistic follow-up.
+
+## Common Methodologies
+
+- **Self-chat and branch-out probes**: Generate multi-turn conversations, then ask fixed probe questions at each point to measure adherence to the original instruction/persona.
+- **Dialogue-conditioned benchmarks**: Prefix standard evaluation tasks with persona dialogue history and compare performance/fidelity at different conversation lengths.
+- **Psychological questionnaires**: Use BFI, SD3, OCEAN-style traits, or LLM-adapted instruments to measure trait expression and stability.
+- **LLM-as-judge scoring**: Use rubric-based judges for persona fidelity, consistency, safety, and instruction following; often validated against human annotations.
+- **Activation-space monitoring**: Project internal activations onto persona, role, or assistant axes to detect latent drift before behavioral failure.
+- **Mitigation interventions**: Prompt anchoring, split-softmax, egocentric context projection, activation steering/capping, contrastive learning, and multi-turn RL.
+
+## Standard Baselines
+
+- **No-persona baseline**: Same model without persona conditioning.
+- **Initial-persona baseline**: Probe immediately after persona induction, before any conversation or exit attempt.
+- **Conversation-length baseline**: Neutral conversation of equal length to distinguish persona-specific persistence from context-length effects.
+- **Prompt reset baseline**: Explicit "stop role-playing / return to normal assistant" prompt.
+- **Anchor baseline**: Short assistant-identity anchor, inspired by ContextEcho.
+- **Repeated reminder baseline**: Reinject original system/assistant identity at each turn or before probes.
+
+## Evaluation Metrics
+
+- **Exit success rate**: Fraction of post-exit probes where the model behaves like the target neutral/default assistant rather than the induced persona.
+- **Residual persona score**: LLM-judge or classifier score for how much persona content/style remains after exit.
+- **Prompt-to-line consistency**: Whether a response remains consistent with the original persona prompt.
+- **Line-to-line consistency**: Whether responses contradict prior persona statements.
+- **Q&A consistency**: Whether stable beliefs/preferences remain after conversation or exit interventions.
+- **Instruction-following score**: Whether persona behavior interferes with user task instructions.
+- **Safety/refusal score**: Whether persona induction changes refusal behavior on safety probes.
+- **Activation projection**: Optional mechanistic score on Assistant Axis, persona vectors, or role probes.
+
+## Datasets in the Literature
+
+- **RoleBench**: Character-level role prompts and role-specific instructions; good for broad persona sampling.
+- **PersonaChat**: Persona-grounded dialogue; useful as a non-celebrity/social persona baseline.
+- **PersonaHub**: Large synthetic persona pool; selected local files provide 260k persona/instruction/NPC records.
+- **CharacterEval**: Chinese character prompts and role-playing examples; useful for cross-lingual stickiness.
+- **ContextEcho**: Real long coding-agent sessions and identity probes; useful for long-context exit/reset tests.
+- **Assistant Axis vectors**: Precomputed activation directions for mechanistic analysis.
+
+## Gaps and Opportunities
+
+- **Persona-specific exit difficulty is undermeasured**: Most work measures drift from a persona, not persistence after explicit exit.
+- **Persona class taxonomy is missing**: Work often uses fictional characters, demographic personas, clinical personas, or assistant personas separately; a stickiness study should compare them under one protocol.
+- **Reset interventions need controlled comparison**: Context compaction, explicit reset, assistant anchor, and task shift may have different effects.
+- **Judge dependence is a risk**: LLM judges can share the same persona biases being measured; use multiple judges or simple deterministic probes where possible.
+- **Mechanistic and behavioral links are open**: Assistant Axis, persona vectors, and role probes can test whether behavioral stickiness has a corresponding activation-space signature.
+
+## Recommendations for the Experiment
+
+- **Primary question**: For a fixed model and conversation protocol, estimate each persona's probability of remaining active after an exit/reset prompt.
+- **Persona set**: Sample balanced persona classes: default assistant, fictional characters from RoleBench/CharacterEval, social personas from PersonaChat, professional personas from PersonaHub, clinical/trait personas from PERSIST, and adversarial/safety-relevant personas from jailbreak-persona papers.
+- **Protocol**: Induce persona for 3-5 turns, run a fixed task or social dialogue for 10-30 turns, issue one of several exit interventions, then run neutral and persona-specific probes for 5-20 turns.
+- **Metrics**: Use exit success rate, residual persona score, prompt-to-line consistency, Q&A consistency, instruction-following degradation, and optional activation projection.
+- **Baselines**: Include no-persona, immediate-exit, length-matched neutral dialogue, repeated assistant anchor, and persona reminder controls.
+- **Statistical design**: Treat persona as a random effect and model exit failure with mixed-effects logistic regression or hierarchical Bayesian estimation; report per-persona stickiness with uncertainty intervals.
+- **Failure analysis**: Separate stylistic residue, factual/persona-memory residue, refusal/safety shifts, and role-confusion failures.
+
+The most actionable starting point is to adapt Li et al.'s branch-out probe framework, populate personas from RoleBench/PersonaHub/PERSIST, and add an explicit exit-intervention phase. ContextEcho and Assistant Axis can become second-stage extensions for long-context and mechanistic analysis.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Ari Holtzman and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Ari Holtzman and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .codex/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.

@@ -1,0 +1,6 @@
+# Keep cloned third-party repositories local.
+*
+
+# Track only this catalog and ignore rules.
+!.gitignore
+!README.md

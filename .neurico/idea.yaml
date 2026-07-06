@@ -1,0 +1,21 @@
+idea:
+  title: Are some personas stickier than others?
+  domain: artificial_intelligence
+  hypothesis: 'Large language models drift between personas. Some personas may be
+    consistently stickier and harder to exit from than others.
+
+    '
+  background:
+    description: 'LLMs drift between personas. Are some of them consistently stickier
+      and harder to exit from?
+
+      '
+  metadata:
+    author: Ari Holtzman
+    source: IdeaHub
+    source_url: https://hypogenic.ai/ideahub/idea/s8cYBdkGwl6eioJNmyMn
+    idea_id: are_some_personas_stickier_tha_20260706_061700_bbdcaa46
+    created_at: '2026-07-06T06:17:00.765608'
+    status: submitted
+    github_repo_name: sticky-personas-ai-a685-codex
+    github_repo_url: https://github.com/Hypogenic-AI/sticky-personas-ai-a685-codex
